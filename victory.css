@@ -20,7 +20,7 @@
     -webkit-animation: grow-font 2s alternate-reverse infinite;
 }
 
-.victory > div > .case-sympa {
+.victory > #grille > div > .case-sympa {
     -webkit-animation: rotating-clockwise 1s alternate-reverse infinite;
 }
 

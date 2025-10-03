@@ -7,6 +7,9 @@ let currentPlayer = 1;
 let cases;
 let victory = false;
 
+let size = Number(prompt("Taille de la grille:", 3));
+
+generateGrid(size);
 setupGame();
 victoryWorker();
 
@@ -24,7 +27,7 @@ function nextMove(event) {
     gameState[id] = getCurrentIcon();
     updateInterface();
 
-    if(checkVictory()) {
+    if(checkVictory(id)) {
         // On enregistre le scoreboard
         let sb = getScoreboard();
 
@@ -66,7 +69,7 @@ function updateInterface() {
 }
 
 function setupGame() {
-    gameState = new Array(9).fill(null);
+    gameState = new Array(size*size).fill(null);
 
     // Récupération des cases
     cases = document.querySelectorAll(".case-sympa");
@@ -91,47 +94,131 @@ function resetGame() {
     document.querySelector('#rejouer').classList.remove('victory-button');
 }
 
-function checkVictory() {
+function checkVictory(targetId) {
     // On vérifie si un joueur a gagné
 
     // Joueur 1
-    let player1Victory = checkRows(player1Icon) || checkColumns(player1Icon) || checkDiagonals(player1Icon);
+    let player1Victory = checkRows(player1Icon, targetId) || checkColumns(player1Icon, targetId) || checkDiagonals(player1Icon, targetId);
     if (player1Victory) updateVictory(1);
 
     // Joueur 2
-    let player2Victory = checkRows(player2Icon) || checkColumns(player2Icon) || checkDiagonals(player2Icon);
+    let player2Victory = checkRows(player2Icon, targetId) || checkColumns(player2Icon, targetId) || checkDiagonals(player2Icon, targetId);
     if (player2Victory) updateVictory(2);
 
     return player1Victory || player2Victory;
 }
 
-function checkRows(playerIcon) {
-    // Row 1: 0, 1, 2
-    // Row 2: 3, 4, 5
-    // Row 3: 6, 7, 8
+function checkRows(playerIcon, targetId) {
+    // Je vérifie si targetId -1 et -2, -1 et +1, +1 et +2 sont égaux à l'icône passée en paramètre
 
-    return (gameState[0] === playerIcon && gameState[1] === playerIcon && gameState[2] === playerIcon) ||
-            (gameState[3] === playerIcon && gameState[4] === playerIcon && gameState[5] === playerIcon) ||
-            (gameState[6] === playerIcon && gameState[7] === playerIcon && gameState[8] === playerIcon);
+    let gridSize = size * size;
+
+    // -1, -2
+    if (targetId - 2 >= 0) {
+        if (gameState[targetId] === playerIcon && 
+            gameState[targetId - 1] === playerIcon && 
+            gameState[targetId - 2] === playerIcon) return true;
+    }
+
+    // -1, +1
+    if (targetId - 1 >= 0 && targetId + 1 <= gridSize - 1) {
+        if (gameState[targetId] === playerIcon && 
+            gameState[targetId - 1] === playerIcon && 
+            gameState[targetId + 1] === playerIcon) return true;
+    }
+
+    // +1, +2
+    if (targetId + 2 <= gridSize - 1) {
+        if (gameState[targetId] === playerIcon && 
+            gameState[targetId + 1] === playerIcon && 
+            gameState[targetId + 2] === playerIcon) return true;
+    }
+
+    return false;
 }
 
-function checkColumns(playerIcon) {
-    // Column 1: 0, 3, 6
-    // Column 2: 1, 4, 7
-    // Column 3: 2, 5, 8
+function checkColumns(playerIcon, targetId) {
+    // Je vérifie si targetId -1 * size et -2 * size, -1 * size et +1 * size, +1 * size et +2 * size sont égaux à l'icône passée en paramètre
 
-    return (gameState[0] === playerIcon && gameState[3] === playerIcon && gameState[6] === playerIcon) ||
-            (gameState[1] === playerIcon && gameState[4] === playerIcon && gameState[7] === playerIcon) ||
-            (gameState[2] === playerIcon && gameState[5] === playerIcon && gameState[8] === playerIcon);
+    let gridSize = size * size;
+
+    // -1, -2
+    if (targetId - 2*size >= 0) {
+        if (gameState[targetId] === playerIcon && 
+            gameState[targetId - 1*size] === playerIcon && 
+            gameState[targetId - 2*size] === playerIcon) return true;
+    }
+
+    // -1, +1
+    if (targetId - 1*size >= 0 && targetId + 1*size <= gridSize - 1) {
+        if (gameState[targetId] === playerIcon && 
+            gameState[targetId - 1*size] === playerIcon && 
+            gameState[targetId + 1*size] === playerIcon) return true;
+    }
+
+    // +1, +2
+    if (targetId + 2*size <= gridSize - 1) {
+        if (gameState[targetId] === playerIcon && 
+            gameState[targetId + 1*size] === playerIcon && 
+            gameState[targetId + 2*size] === playerIcon) return true;
+    }
+
+    return false;
 }
 
-function checkDiagonals(playerIcon) {
-    // Diagonal 1: 0, 4, 8
-    // Diagonal 2: 2, 4, 6
-
-    return (gameState[0] === playerIcon && gameState[4] === playerIcon && gameState[8] === playerIcon) ||
-            (gameState[2] === playerIcon && gameState[4] === playerIcon && gameState[6] === playerIcon);
+function checkDiagonals(playerIcon, targetId) {
+    // Pour depuis en haut à gauche à en bas à droite, on regarde targetId + size + 1 et targetId + 2*(size+1), 
+    // targetId + size + 1 et targetId - size - 1, 
+    // targetId - size - 1 et targetId - 2*(size + 1)
     
+    let gridSize = size * size;
+
+    // +1, +2
+    if (targetId + 2*(size+1) <= gridSize - 1) {
+        if (gameState[targetId] === playerIcon && 
+            gameState[targetId + size + 1] === playerIcon && 
+            gameState[targetId + 2*(size+1)] === playerIcon) return true;
+    }
+
+    // -1, +1
+    if (targetId - size - 1 >= 0 && targetId + size + 1 <= gridSize - 1) {
+        if (gameState[targetId] === playerIcon && 
+            gameState[targetId + size + 1] === playerIcon && 
+            gameState[targetId - size - 1] === playerIcon) return true;
+    }
+
+    // -1, -2
+    if (targetId - 2*(size+1) >= 0) {
+        if (gameState[targetId] === playerIcon && 
+            gameState[targetId - size - 1] === playerIcon && 
+            gameState[targetId - 2*(size+1)] === playerIcon) return true;
+    }
+    
+    // Pour depuis en haut à droite à en bas à gauche, on regarde targetId + size - 1 et targetId + 2*(size-1), 
+    // targetId + size - 1 et targetId - size + 1, 
+    // targetId - size + 1 et targetId - 2*(size - 1)
+    if (targetId + 2*(size-1) <= gridSize - 1) {
+        if (gameState[targetId] === playerIcon && 
+            gameState[targetId + size - 1] === playerIcon && 
+            gameState[targetId + 2*(size-1)] === playerIcon) return true;
+    }
+
+    // -1, +1
+    if (targetId - size - 1 >= 0 && targetId + size + 1 <= gridSize - 1) {
+        if (gameState[targetId] === playerIcon && 
+            gameState[targetId + size - 1] === playerIcon && 
+            gameState[targetId - size + 1] === playerIcon) return true;
+    }
+
+    // -1, -2
+    if (targetId - 2*(size+1) >= 0) {
+        if (gameState[targetId] === playerIcon && 
+            gameState[targetId - size + 1] === playerIcon && 
+            gameState[targetId - 2*(size-1)] === playerIcon) return true;
+    }
+
+
+    return false;
 }
 
 function updateVictory(player) {
@@ -244,4 +331,29 @@ function updateScoreboard() {
     let sb = getScoreboard();
     let presentationElement = document.querySelector("#presentation-joueurs");
     presentationElement.innerHTML = "<p>Joueur 1: " + player1Icon + " - " + sb[1] + " victoire(s)</p><p>Joueur 2: " + player2Icon + " - " + sb[2] + " victoire(s)</p>"
+}
+
+function generateGrid(size) {
+    let grille = document.querySelector('#grille');
+
+    let id = 0;
+
+    for (let colId = 0; colId < size; colId++) {
+        let column = document.createElement("div");
+        column.classList = 'flex flex-row';
+        column.id = "col_" + colId;
+
+        for (let caseId = 0; caseId < size; caseId++) {
+            let _case = document.createElement('div');
+            _case.id = id;
+            _case.classList = "case-sympa";
+            _case.title = "Case " + (id + 1);
+
+            id++;
+
+            column.appendChild(_case);
+        }
+
+        grille.appendChild(column);
+    }
 }
