@@ -1,0 +1,29 @@
+@-webkit-keyframes rotating-clockwise {
+    from{
+        -webkit-transform: rotate(0deg);
+    }
+    to{
+        -webkit-transform: rotate(360deg);
+    }
+}
+
+@-webkit-keyframes grow-font {
+    from{
+        font-size: 16px;
+    }
+    to{
+        font-size: 35px;
+    }
+}
+
+.victory > #actualite {
+    -webkit-animation: grow-font 2s alternate-reverse infinite;
+}
+
+.victory > div > .case-sympa {
+    -webkit-animation: rotating-clockwise 1s alternate-reverse infinite;
+}
+
+.victory-button {
+    position: absolute !important;
+}
